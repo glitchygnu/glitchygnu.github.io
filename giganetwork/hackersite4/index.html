@@ -3,399 +3,1366 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>NET_MON // LIVE</title>
+<title>H4CK3R_OS // LIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--acc:#00ff41;--dim:#008800;--dark:#001100;--bg:#0a0e0a;--warn:#ffaa00;--err:#ff3333;--glow:rgba(0,255,65,.5);--cyan:#00e5ff}
+/* ============ THEMES ============ */
+:root{
+  --acc:#00ff41; --mid:#00cc33; --dim:#008800; --dark:#001100;
+  --bg:#0a0e0a; --warn:#ffaa00; --err:#ff3333; --cyan:#00e5ff;
+  --mag:#ff00ff; --glow:rgba(0,255,65,.5); --sel:#000;
+}
+body[data-theme="purple"]{
+  --acc:#c77dff; --mid:#9d4edd; --dim:#5a189a; --dark:#10001a;
+  --bg:#0d0012; --warn:#ffaa00; --err:#ff3366; --cyan:#00e5ff;
+  --mag:#ff00ff; --glow:rgba(199,125,255,.5); --sel:#000;
+}
+body[data-theme="orange"]{
+  --acc:#ff9e00; --mid:#e85d04; --dim:#9d0208; --dark:#1a0d00;
+  --bg:#0f0800; --warn:#ffd000; --err:#ff3333; --cyan:#00e5ff;
+  --mag:#ff00ff; --glow:rgba(255,158,0,.5); --sel:#000;
+}
+
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--acc);font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh;text-shadow:0 0 5px var(--glow);background-image:linear-gradient(rgba(0,255,65,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.03) 1px,transparent 1px);background-size:30px 30px}
-body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0px,rgba(0,255,65,.03) 2px,transparent 3px,transparent 5px);pointer-events:none;z-index:1000;animation:scan 10s linear infinite}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:3px}
+::selection{background:var(--acc);color:var(--sel)}
+
+body{
+  background:var(--bg); color:var(--acc);
+  font-family:'Share Tech Mono','Courier New',monospace;
+  overflow:hidden; height:100vh; width:100vw;
+  text-shadow:0 0 5px var(--glow);
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:30px 30px;
+  transition:background .3s,color .3s;
+}
+body::before{
+  content:""; position:fixed; inset:0;
+  background:repeating-linear-gradient(0deg,
+    rgba(0,0,0,.15) 0px, rgba(255,255,255,.02) 2px,
+    transparent 3px, transparent 5px);
+  pointer-events:none; z-index:9000; animation:scan 10s linear infinite;
+}
 @keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(10px)}}
-.container{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:2px;padding:2px;max-width:1400px;margin:0 auto;position:relative;z-index:10}
-.header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:15px 25px;border-bottom:1px solid var(--acc);background:rgba(0,20,0,.9);flex-wrap:wrap;gap:10px}
-.header h1{font-size:1.4rem;letter-spacing:4px;animation:glitch 3s infinite}
-@keyframes glitch{0%,100%{text-shadow:2px 0 var(--cyan),-2px 0 #ff00ff}50%{text-shadow:-2px 0 var(--cyan),2px 0 #ff00ff}}
-.panel{background:rgba(10,20,10,.85);border:1px solid var(--acc);box-shadow:0 0 15px var(--glow),inset 0 0 15px rgba(0,255,65,.1);padding:15px;position:relative;overflow:hidden}
-.panel::after{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
-.panel-title{font-size:.85rem;border-bottom:1px dashed var(--acc);padding-bottom:6px;margin-bottom:12px;text-transform:uppercase;letter-spacing:2px}
-.panel-title::before{content:"▣ "}
-.speed-hero{grid-column:1/-1;text-align:center;padding:30px 15px}
-.speed-value{font-size:4rem;line-height:1;color:var(--acc);text-shadow:0 0 20px var(--glow)}
-.speed-unit{font-size:1rem;color:var(--dim);letter-spacing:3px}
-.speed-label{font-size:.8rem;color:var(--warn);letter-spacing:4px;margin-bottom:8px}
-.graph-panel{grid-column:1/-1}
-canvas{display:block;width:100%;height:120px;background:var(--dark);border:1px solid rgba(0,255,65,.3)}
-.metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted rgba(0,255,65,.2);font-size:.8rem}
+
+/* ============ DESKTOP SHELL ============ */
+#desktop{position:fixed;inset:0;z-index:10;overflow:hidden}
+
+/* Top bar */
+#topbar{
+  position:fixed; top:0; left:0; right:0; height:38px;
+  background:rgba(0,0,0,.85); border-bottom:1px solid var(--acc);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 16px; font-size:.72rem; z-index:8000;
+  backdrop-filter:blur(4px);
+}
+#topbar .brand{letter-spacing:3px; font-weight:bold; animation:glitch 4s infinite}
+@keyframes glitch{
+  0%,100%{text-shadow:1px 0 var(--cyan),-1px 0 var(--mag)}
+  50%{text-shadow:-1px 0 var(--cyan),1px 0 var(--mag)}
+}
+#topbar .stats{display:flex; gap:16px; color:var(--dim)}
+#topbar .stats b{color:var(--acc); font-weight:normal}
+.theme-btns{display:flex; gap:6px}
+.theme-btn{
+  width:18px; height:18px; border:1px solid var(--acc);
+  cursor:pointer; border-radius:2px;
+}
+.theme-btn[data-theme="green"]{background:#00ff41}
+.theme-btn[data-theme="purple"]{background:#c77dff}
+.theme-btn[data-theme="orange"]{background:#ff9e00}
+.theme-btn.active{box-shadow:0 0 8px var(--acc); outline:1px solid var(--acc)}
+
+/* Console panel (fixed bottom-left) */
+#consolePanel{
+  position:fixed; left:8px; bottom:8px; width:min(560px,45vw); height:44vh;
+  background:rgba(0,0,0,.92); border:1px solid var(--acc);
+  box-shadow:0 0 20px var(--glow); display:flex; flex-direction:column;
+  z-index:7500; backdrop-filter:blur(3px);
+}
+#consolePanel .c-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 10px; border-bottom:1px solid var(--acc);
+  font-size:.7rem; letter-spacing:2px; color:var(--acc);
+  background:rgba(255,255,255,.03);
+}
+#consolePanel .c-head .hint{color:var(--dim); font-size:.6rem}
+#consoleOut{
+  flex:1; overflow-y:auto; padding:8px 10px;
+  font-size:.78rem; line-height:1.45; white-space:pre-wrap;
+  word-break:break-word;
+}
+#consoleIn-row{
+  display:flex; align-items:center; gap:6px;
+  border-top:1px solid var(--acc); padding:6px 10px;
+}
+#consolePrompt{color:var(--mid); font-size:.78rem; white-space:nowrap}
+#consoleIn{
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--acc); font-family:inherit; font-size:.78rem;
+  caret-color:var(--acc);
+}
+
+/* Console colors */
+.c-cmd{color:var(--cyan)}
+.c-ok{color:var(--acc)}
+.c-warn{color:var(--warn)}
+.c-err{color:var(--err)}
+.c-dim{color:var(--dim)}
+.c-key{color:var(--mag)}
+.c-str{color:var(--warn)}
+.c-num{color:var(--cyan)}
+.c-prompt{color:var(--mid)}
+
+/* ============ WINDOWS ============ */
+.window{
+  position:absolute; pointer-events:auto;
+  background:rgba(0,0,0,.94); border:1px solid var(--acc);
+  box-shadow:0 0 22px var(--glow), inset 0 0 20px rgba(255,255,255,.02);
+  display:flex; flex-direction:column; min-width:240px; min-height:140px;
+  z-index:100; backdrop-filter:blur(3px);
+  animation:winOpen .15s ease-out;
+}
+@keyframes winOpen{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.window.minimized{display:none}
+.window.dragging{opacity:.85}
+.win-bar{
+  display:flex; justify-content:space-between; align-items:center;
+  background:rgba(255,255,255,.04); border-bottom:1px solid var(--acc);
+  padding:4px 8px; cursor:move; user-select:none;
+  font-size:.7rem; letter-spacing:2px; touch-action:none;
+}
+.win-title{display:flex; align-items:center; gap:6px; color:var(--acc);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.win-icon{color:var(--warn)}
+.win-controls{display:flex; gap:4px}
+.win-btn{
+  background:transparent; border:1px solid var(--acc); color:var(--acc);
+  width:20px; height:20px; font-family:inherit; font-size:.62rem;
+  cursor:pointer; display:grid; place-items:center; padding:0; line-height:1;
+}
+.win-btn:hover{background:var(--acc); color:var(--sel)}
+.win-btn.close:hover{background:var(--err); border-color:var(--err); color:#000}
+.win-body{flex:1; overflow:auto; padding:10px; font-size:.76rem; position:relative}
+.win-resize{
+  position:absolute; right:0; bottom:0; width:16px; height:16px;
+  cursor:nwse-resize; touch-action:none;
+  background:linear-gradient(135deg,transparent 48%,var(--acc) 48%,var(--acc) 52%,transparent 52%,transparent 68%,var(--acc) 68%,var(--acc) 72%,transparent 72%);
+}
+
+/* Window content helpers */
+.metric{display:flex; justify-content:space-between; padding:5px 0;
+  border-bottom:1px dotted rgba(255,255,255,.12); font-size:.78rem}
 .metric:last-child{border-bottom:none}
 .metric .label{color:var(--dim)}
 .metric .value{color:var(--acc)}
-.progress-bar{width:100%;height:6px;background:var(--dark);border:1px solid var(--acc);margin:4px 0 10px;overflow:hidden}
-.progress-fill{height:100%;background:var(--acc);box-shadow:0 0 8px var(--acc);transition:width .3s}
-button{background:transparent;border:1px solid var(--acc);color:var(--acc);font-family:inherit;font-size:.75rem;padding:8px 16px;cursor:pointer;letter-spacing:2px;margin:4px}
-button:hover{background:var(--acc);color:#000;box-shadow:0 0 15px var(--acc)}
-button:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--dim);box-shadow:none}
-.footer{grid-column:1/-1;text-align:center;padding:12px;font-size:.65rem;color:var(--dim);border-top:1px solid var(--acc)}
+.progress-bar{width:100%; height:6px; background:var(--dark);
+  border:1px solid var(--acc); margin:4px 0 10px; overflow:hidden}
+.progress-fill{height:100%; background:var(--acc);
+  box-shadow:0 0 8px var(--acc); transition:width .3s}
+.big-speed{font-size:2.6rem; text-align:center; line-height:1;
+  color:var(--acc); text-shadow:0 0 18px var(--glow); margin:6px 0}
+.unit{text-align:center; font-size:.7rem; color:var(--dim); letter-spacing:3px}
+.win-canvas{width:100%; border:1px solid rgba(255,255,255,.15);
+  display:block; background:var(--dark)}
+.win-form{display:flex; flex-direction:column; gap:6px}
+.win-input,.win-select{
+  background:var(--dark); border:1px solid var(--acc); color:var(--acc);
+  font-family:inherit; font-size:.74rem; padding:6px 8px; outline:none; width:100%;
+}
+.win-input:focus{border-color:var(--warn); box-shadow:0 0 8px var(--glow)}
+.win-btn-lg{
+  background:transparent; border:1px solid var(--acc); color:var(--acc);
+  font-family:inherit; font-size:.7rem; padding:6px 10px;
+  cursor:pointer; letter-spacing:1px;
+}
+.win-btn-lg:hover{background:var(--acc); color:var(--sel)}
+.win-btn-lg:disabled{opacity:.4; cursor:not-allowed; background:transparent; color:var(--dim)}
+.win-pre{font-size:.7rem; line-height:1.5; color:var(--mid);
+  white-space:pre-wrap; word-break:break-word; font-family:inherit}
+.win-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.win-label{font-size:.66rem; color:var(--dim); letter-spacing:1px}
+.hex-dump{font-size:.6rem; color:var(--dim); line-height:1.4; opacity:.8;
+  word-break:break-all; pointer-events:none}
+
+/* Taskbar */
+#taskbar{
+  position:fixed; left:8px; bottom:8px; display:flex; gap:4px;
+  z-index:7900; flex-wrap:wrap; max-width:70vw;
+}
+.task-item{
+  font-size:.62rem; padding:4px 9px; border:1px solid var(--acc);
+  background:rgba(0,0,0,.92); color:var(--acc); cursor:pointer;
+  letter-spacing:1px;
+}
+.task-item:hover{background:var(--acc); color:var(--sel)}
+.task-item.active{border-color:var(--warn); color:var(--warn)}
+
+/* Toast + notification */
+#toast{
+  position:fixed; bottom:60px; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,.96); border:1px solid var(--acc);
+  padding:8px 16px; font-size:.72rem; color:var(--acc);
+  z-index:9500; box-shadow:0 0 20px var(--glow); display:none;
+}
+#toast.on{display:block; animation:toastIn .2s ease-out}
+@keyframes toastIn{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+
+#notifCenter{
+  position:fixed; top:46px; right:12px; z-index:9400;
+  display:flex; flex-direction:column; gap:6px; max-width:320px;
+}
+.notif{
+  background:rgba(0,0,0,.95); border:1px solid var(--acc);
+  padding:8px 10px; font-size:.7rem; color:var(--acc);
+  box-shadow:0 0 15px var(--glow); animation:notifIn .25s ease-out;
+}
+.notif.err{border-color:var(--err)}
+.notif.warn{border-color:var(--warn)}
+.notif .nt{color:var(--dim); font-size:.6rem}
+@keyframes notifIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
 .blink{animation:blink 1s step-end infinite}
 @keyframes blink{50%{opacity:0}}
-.status{font-size:.7rem;color:var(--warn);margin-top:8px}
+
+@media(max-width:700px){
+  #consolePanel{width:calc(100vw - 16px); height:40vh}
+  .big-speed{font-size:1.8rem}
+}
 </style>
 </head>
-<body>
-<div class="container">
-<header class="header">
-<h1>NET_MON // LIVE_FEED</h1>
-<div style="font-size:.7rem;color:var(--dim)">REAL_DATA // NO_SIMULATION</div>
-</header>
+<body data-theme="green">
 
-<!-- Live Download Speed -->
-<div class="panel speed-hero">
-<div class="speed-label" id="speedLabel">CURRENT DOWNLINK</div>
-<div class="speed-value" id="downloadSpeed">--</div>
-<div class="speed-unit">Mbps</div>
-<div class="status" id="status">INITIALIZING...</div>
-</div>
-
-<!-- Speed Graph -->
-<div class="panel graph-panel">
-<div class="panel-title">THROUGHPUT_HISTORY</div>
-<canvas id="speedCanvas"></canvas>
+<!-- ============ TOP BAR ============ -->
+<div id="topbar">
+  <div class="brand">H4CK3R_OS</div>
+  <div class="stats">
+    <span>ONLINE: <b id="tbOnline">--</b></span>
+    <span>NET: <b id="tbNet">--</b> Mbps</span>
+    <span>CORES: <b id="tbCores">--</b></span>
+    <span>CLOCK: <b id="tbClock">--:--:--</b></span>
+  </div>
+  <div class="theme-btns">
+    <div class="theme-btn active" data-theme="green" title="Green"></div>
+    <div class="theme-btn" data-theme="purple" title="Purple"></div>
+    <div class="theme-btn" data-theme="orange" title="Orange"></div>
+  </div>
 </div>
 
-<!-- Network Info -->
-<div class="panel">
-<div class="panel-title">CONNECTION_INFO</div>
-<div class="metric"><span class="label">EFFECTIVE_TYPE</span><span class="value" id="connType">--</span></div>
-<div class="metric"><span class="label">DOWNLINK (reported)</span><span class="value" id="connDownlink">--</span></div>
-<div class="metric"><span class="label">RTT</span><span class="value" id="connRtt">--</span></div>
-<div class="metric"><span class="label">SAVE_DATA</span><span class="value" id="connSave">--</span></div>
-<div class="metric"><span class="label">ONLINE</span><span class="value" id="onlineStatus">--</span></div>
+<!-- ============ DESKTOP ============ -->
+<div id="desktop"></div>
+
+<!-- ============ CONSOLE ============ -->
+<div id="consolePanel">
+  <div class="c-head">
+    <span>┌─[ TERMINAL ]─┐</span>
+    <span class="hint">type 'help' · 'open &lt;app&gt;' · 'theme purple|orange|green'</span>
+  </div>
+  <div id="consoleOut"></div>
+  <div id="consoleIn-row">
+    <span id="consolePrompt">root@os:~#</span>
+    <input id="consoleIn" autocomplete="off" spellcheck="false" autofocus placeholder="type 'help'">
+  </div>
 </div>
 
-<!-- Device Info -->
-<div class="panel">
-<div class="panel-title">DEVICE_METRICS</div>
-<div class="metric"><span class="label">CPU CORES</span><span class="value" id="cpuCores">--</span></div>
-<div class="metric"><span class="label">DEVICE MEMORY</span><span class="value" id="deviceMemory">--</span></div>
-<div class="metric"><span class="label">JS HEAP USED</span><span class="value" id="heapUsed">--</span></div>
-<div class="metric"><span class="label">JS HEAP LIMIT</span><span class="value" id="heapLimit">--</span></div>
-<div class="metric"><span class="label">BATTERY</span><span class="value" id="batteryLevel">--</span></div>
-<div class="progress-bar"><div class="progress-fill" id="batteryBar" style="width:0%"></div></div>
-<div class="metric"><span class="label">CHARGING</span><span class="value" id="batteryCharging">--</span></div>
-</div>
-
-<!-- Crypto Prices -->
-<div class="panel">
-<div class="panel-title">CRYPTO_LIVE</div>
-<div class="metric"><span class="label">BTC / USD</span><span class="value" id="btcPrice">loading...</span></div>
-<div class="metric"><span class="label">ETH / USD</span><span class="value" id="ethPrice">loading...</span></div>
-<div class="metric"><span class="label">SOL / USD</span><span class="value" id="solPrice">loading...</span></div>
-<div style="font-size:.55rem;color:var(--dim);margin-top:8px">Powered by CoinGecko keyless API [citation:5]</div>
-</div>
-
-<!-- Controls -->
-<div class="panel">
-<div class="panel-title">CONTROLS</div>
-<button id="startBtn">START_MEASUREMENT</button>
-<button id="stopBtn" disabled>STOP</button>
-<div style="font-size:.65rem;color:var(--dim);margin-top:8px;line-height:1.6">
-Download test fetches real data from Cloudflare speed endpoint.<br>
-Measurements run every 3 seconds while active.
-</div>
-</div>
-
-<footer class="footer">
-<span class="blink">█</span> NET_MON v1.0 // ALL_DATA_IS_REAL // <span id="clock">--:--:--</span>
-</footer>
-</div>
+<!-- ============ TASKBAR / TOAST / NOTIF ============ -->
+<div id="taskbar"></div>
+<div id="toast"></div>
+<div id="notifCenter"></div>
 
 <script>
-// ============ STATE ============
-let measuring = false;
-let downloadHistory = [];
-const MAX_HISTORY = 30;
-let testInterval = null;
+/* ============================================================
+   0. HELPERS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ts = () => new Date().toTimeString().split(' ')[0];
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
 
-// ============ DOM ============
-const els = {
-  downloadSpeed: document.getElementById('downloadSpeed'),
-  speedLabel: document.getElementById('speedLabel'),
-  status: document.getElementById('status'),
-  connType: document.getElementById('connType'),
-  connDownlink: document.getElementById('connDownlink'),
-  connRtt: document.getElementById('connRtt'),
-  connSave: document.getElementById('connSave'),
-  onlineStatus: document.getElementById('onlineStatus'),
-  cpuCores: document.getElementById('cpuCores'),
-  deviceMemory: document.getElementById('deviceMemory'),
-  heapUsed: document.getElementById('heapUsed'),
-  heapLimit: document.getElementById('heapLimit'),
-  batteryLevel: document.getElementById('batteryLevel'),
-  batteryBar: document.getElementById('batteryBar'),
-  batteryCharging: document.getElementById('batteryCharging'),
-  btcPrice: document.getElementById('btcPrice'),
-  ethPrice: document.getElementById('ethPrice'),
-  solPrice: document.getElementById('solPrice'),
-  canvas: document.getElementById('speedCanvas'),
-  clock: document.getElementById('clock'),
-  startBtn: document.getElementById('startBtn'),
-  stopBtn: document.getElementById('stopBtn'),
-};
-
-// ============ REAL SPEED TEST ============
-// Downloads a real file from Cloudflare's speed test endpoint and measures throughput.
-// Based on the approach used by production speed test tools [citation:1][citation:13].
-async function measureDownloadSpeed() {
-  const url = 'https://speed.cloudflare.com/__down?bytes=10000000'; // 10MB test file
-  const startTime = performance.now();
-  const response = await fetch(url, { cache: 'no-store' });
-  
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  
-  const reader = response.body.getReader();
-  let receivedBytes = 0;
-  
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    receivedBytes += value.byteLength;
-  }
-  
-  const durationSec = (performance.now() - startTime) / 1000;
-  const bits = receivedBytes * 8;
-  const mbps = (bits / durationSec) / 1_000_000;
-  
-  return { mbps, bytes: receivedBytes, duration: durationSec };
+function toast(msg, ms = 2200) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('on'), ms);
 }
 
-// ============ GRAPH ============
-function drawGraph() {
-  const canvas = els.canvas;
-  const ctx = canvas.getContext('2d');
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width * (window.devicePixelRatio || 1);
-  canvas.height = rect.height * (window.devicePixelRatio || 1);
-  ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-  
-  const w = rect.width;
-  const h = rect.height;
+function notify(title, msg, cls = '') {
+  const c = $('#notifCenter');
+  const n = document.createElement('div');
+  n.className = 'notif ' + cls;
+  n.innerHTML = `<div class="nt">${esc(title)} · ${ts()}</div>${esc(msg)}`;
+  c.appendChild(n);
+  while (c.children.length > 6) c.removeChild(c.firstChild);
+  setTimeout(() => {
+    n.style.transition = 'opacity .3s';
+    n.style.opacity = '0';
+    setTimeout(() => n.remove(), 350);
+  }, 5200);
+}
+
+function beep(freq = 440, dur = 0.12, type = 'square') {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = beep._ac || (beep._ac = new AC());
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.06, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.start(); o.stop(ac.currentTime + dur);
+  } catch (e) {}
+}
+
+/* ============================================================
+   1. THEME SWITCHER
+   ============================================================ */
+function setTheme(name) {
+  document.body.dataset.theme = name;
+  $$('.theme-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.theme === name));
+  try { localStorage.setItem('h4ck3r_theme', name); } catch (e) {}
+}
+$$('.theme-btn').forEach(b => {
+  b.onclick = () => {
+    setTheme(b.dataset.theme);
+    beep(660, 0.08);
+    toast('Theme: ' + b.dataset.theme.toUpperCase());
+  };
+});
+try {
+  const saved = localStorage.getItem('h4ck3r_theme');
+  if (saved) setTheme(saved);
+} catch (e) {}
+
+/* ============================================================
+   2. WINDOW MANAGER
+   ============================================================ */
+const WM = (() => {
+  const desktop = $('#desktop');
+  const taskbar = $('#taskbar');
+  const wins = new Map();
+  let z = 600, cascade = 0, focusedId = null;
+
+  function focusWin(el, id) {
+    z++;
+    el.style.zIndex = z;
+    focusedId = id;
+    $$('.window').forEach(w => w.style.borderColor = 'var(--acc)');
+    el.style.borderColor = 'var(--warn)';
+    renderTasks();
+  }
+
+  function makeDrag(el, handle) {
+    let sx, sy, ox, oy, on = false;
+    handle.addEventListener('pointerdown', e => {
+      if (e.target.closest('.win-btn')) return;
+      on = true;
+      el.classList.add('dragging');
+      sx = e.clientX; sy = e.clientY;
+      ox = el.offsetLeft; oy = el.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+      focusWin(el, el.id);
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!on) return;
+      let nx = ox + e.clientX - sx;
+      let ny = oy + e.clientY - sy;
+      nx = Math.max(-el.offsetWidth + 80, Math.min(window.innerWidth - 60, nx));
+      ny = Math.max(38, Math.min(window.innerHeight - 40, ny));
+      el.style.left = nx + 'px';
+      el.style.top = ny + 'px';
+    });
+    const end = e => {
+      if (!on) return;
+      on = false;
+      el.classList.remove('dragging');
+      try { handle.releasePointerCapture(e.pointerId); } catch (x) {}
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+
+  function makeResize(el, handle) {
+    let sx, sy, ow, oh, on = false;
+    handle.addEventListener('pointerdown', e => {
+      on = true; e.stopPropagation();
+      sx = e.clientX; sy = e.clientY;
+      ow = el.offsetWidth; oh = el.offsetHeight;
+      handle.setPointerCapture(e.pointerId);
+      focusWin(el, el.id);
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!on) return;
+      el.style.width = Math.max(240, ow + e.clientX - sx) + 'px';
+      el.style.height = Math.max(140, oh + e.clientY - sy) + 'px';
+    });
+    const end = e => {
+      on = false;
+      try { handle.releasePointerCapture(e.pointerId); } catch (x) {}
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+
+  function renderTasks() {
+    taskbar.innerHTML = '';
+    wins.forEach(w => {
+      const b = document.createElement('div');
+      b.className = 'task-item' + (focusedId === w.id ? ' active' : '');
+      b.textContent = (w.min ? '▁ ' : '■ ') + w.title;
+      b.onclick = () => {
+        if (w.min) { w.min = false; w.el.classList.remove('minimized'); }
+        focusWin(w.el, w.id);
+      };
+      b.oncontextmenu = e => { e.preventDefault(); api.close(w.id); };
+      taskbar.appendChild(b);
+    });
+  }
+
+  function create(opts) {
+    const id = opts.id || ('win-' + Math.random().toString(36).slice(2, 8));
+    if (wins.has(id)) {
+      const ex = wins.get(id);
+      if (ex.min) { ex.min = false; ex.el.classList.remove('minimized'); }
+      focusWin(ex.el, id);
+      if (opts.onReuse) opts.onReuse(ex);
+      return ex;
+    }
+    const w = Math.min(opts.w || 420, window.innerWidth - 20);
+    const h = Math.min(opts.h || 320, window.innerHeight - 80);
+    const off = (cascade++ % 8) * 26;
+
+    const el = document.createElement('div');
+    el.className = 'window';
+    el.id = id;
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.left = Math.max(10,
+      Math.min(window.innerWidth - w - 10,
+        (opts.x != null ? opts.x : (window.innerWidth - w) / 2 + off - 40))) + 'px';
+    el.style.top = Math.max(46,
+      Math.min(window.innerHeight - h - 40,
+        (opts.y != null ? opts.y : 70 + off))) + 'px';
+
+    el.innerHTML =
+      `<div class="win-bar">
+        <span class="win-title">
+          <span class="win-icon">${opts.icon || '▣'}</span>${esc(opts.title || 'WINDOW')}
+        </span>
+        <div class="win-controls">
+          <button class="win-btn" data-act="min" title="Minimize">_</button>
+          <button class="win-btn" data-act="max" title="Maximize">□</button>
+          <button class="win-btn close" data-act="close" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="win-body"></div>
+      <div class="win-resize"></div>`;
+
+    const body = el.querySelector('.win-body');
+    const rec = {
+      id, el, body,
+      title: opts.title || 'WINDOW',
+      icon: opts.icon || '▣',
+      min: false,
+      onClose: opts.onClose
+    };
+
+    el.querySelectorAll('.win-btn').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const a = b.dataset.act;
+      if (a === 'close') api.close(id);
+      else if (a === 'min') {
+        rec.min = true;
+        el.classList.add('minimized');
+        renderTasks();
+      } else {
+        if (el.dataset.max === '1') {
+          el.style.width = el.dataset.ow;
+          el.style.height = el.dataset.oh;
+          el.style.left = el.dataset.ol;
+          el.style.top = el.dataset.ot;
+          el.dataset.max = '0';
+        } else {
+          el.dataset.ow = el.style.width;
+          el.dataset.oh = el.style.height;
+          el.dataset.ol = el.style.left;
+          el.dataset.ot = el.style.top;
+          el.style.width = 'calc(100vw - 20px)';
+          el.style.height = 'calc(100vh - 90px)';
+          el.style.left = '10px';
+          el.style.top = '46px';
+          el.dataset.max = '1';
+        }
+      }
+    });
+
+    el.addEventListener('pointerdown', () => focusWin(el, id), true);
+    makeDrag(el, el.querySelector('.win-bar'));
+    makeResize(el, el.querySelector('.win-resize'));
+
+    desktop.appendChild(el);
+    wins.set(id, rec);
+    focusWin(el, id);
+    renderTasks();
+
+    if (opts.build) {
+      try { opts.build(rec); }
+      catch (err) {
+        body.innerHTML = '<div class="c-err">BUILD ERROR: ' + esc(err.message) + '</div>';
+      }
+    }
+    return rec;
+  }
+
+  const api = {
+    create,
+    close(id) {
+      const w = wins.get(id);
+      if (!w) return false;
+      if (w.onClose) try { w.onClose(w); } catch (e) {}
+      w.el.remove();
+      wins.delete(id);
+      if (focusedId === id) focusedId = null;
+      renderTasks();
+      return true;
+    },
+    closeAll() { [...wins.keys()].forEach(k => api.close(k)); },
+    get(id) { return wins.get(id); },
+    list() { return [...wins.values()].map(w => w.id); },
+    focus(id) {
+      const w = wins.get(id);
+      if (w) {
+        if (w.min) { w.min = false; w.el.classList.remove('minimized'); }
+        focusWin(w.el, id);
+        renderTasks();
+      }
+    }
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const list = [...wins.values()];
+      if (list.length) {
+        let top = list[0];
+        list.forEach(w => {
+          if (+w.el.style.zIndex > +top.el.style.zIndex) top = w;
+        });
+        api.close(top.id);
+      }
+    }
+  });
+
+  renderTasks();
+  return api;
+})();
+
+/* ============================================================
+   3. LIVE DATA: network speed, connection, device, battery,
+      crypto, CPU pressure, JS heap
+   ============================================================ */
+
+const LiveData = {
+  history: [],
+  maxHistory: 30,
+  measuring: false,
+  timer: null,
+
+  async measureDownload() {
+    const url = 'https://speed.cloudflare.com/__down?bytes=10000000';
+    const t0 = performance.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader();
+    let bytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+    }
+    const sec = (performance.now() - t0) / 1000;
+    return { mbps: (bytes * 8 / sec) / 1e6, bytes, sec };
+  },
+
+  async runOnce() {
+    try {
+      const r = await this.measureDownload();
+      this.history.push(r.mbps);
+      if (this.history.length > this.maxHistory) this.history.shift();
+      this.updateSpeedUI(r);
+      return r;
+    } catch (e) {
+      this.updateSpeedError(e);
+      return null;
+    }
+  },
+
+  start() {
+    if (this.measuring) return;
+    this.measuring = true;
+    this.history = [];
+    const loop = async () => {
+      if (!this.measuring) return;
+      await this.runOnce();
+      if (this.measuring) this.timer = setTimeout(loop, 3000);
+    };
+    loop();
+  },
+
+  stop() {
+    this.measuring = false;
+    if (this.timer) clearTimeout(this.timer);
+  },
+
+  updateSpeedUI(r) {
+    const big = $('#speedBig');
+    const sub = $('#speedSub');
+    if (big) big.textContent = r.mbps.toFixed(2);
+    if (sub) sub.textContent =
+      `TRANSFERRED ${(r.bytes / 1e6).toFixed(1)} MB in ${r.sec.toFixed(2)}s`;
+    const tb = $('#tbNet');
+    if (tb) tb.textContent = r.mbps.toFixed(1);
+    const s = $('#speedStatus');
+    if (s) s.textContent = 'MEASURING · ' + ts();
+    drawSpeedGraph();
+  },
+
+  updateSpeedError(e) {
+    const big = $('#speedBig');
+    if (big) big.textContent = 'ERR';
+    const s = $('#speedStatus');
+    if (s) s.textContent = 'ERROR: ' + e.message;
+  }
+};
+
+function drawSpeedGraph() {
+  const cv = $('#speedCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  cv.width = rect.width * dpr;
+  cv.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width, h = rect.height;
   ctx.clearRect(0, 0, w, h);
-  
-  // Grid
-  ctx.strokeStyle = 'rgba(0,255,65,0.1)';
-  ctx.lineWidth = 1;
+
+  ctx.strokeStyle = 'rgba(255,255,255,.08)';
   for (let i = 0; i <= 4; i++) {
     const y = (h / 4) * i;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
   }
-  
-  if (downloadHistory.length < 2) return;
-  
-  const maxVal = Math.max(...downloadHistory, 1);
-  const stepX = w / (MAX_HISTORY - 1);
-  
-  // Fill area
+
+  const hist = LiveData.history;
+  if (hist.length < 2) return;
+
+  const maxVal = Math.max(...hist, 1);
+  const stepX = w / (LiveData.maxHistory - 1);
+
   ctx.beginPath();
   ctx.moveTo(0, h);
-  downloadHistory.forEach((val, i) => {
+  hist.forEach((v, i) => {
     const x = i * stepX;
-    const y = h - (val / maxVal) * h * 0.85 - h * 0.05;
+    const y = h - (v / maxVal) * h * 0.85 - h * 0.05;
     ctx.lineTo(x, y);
   });
-  ctx.lineTo((downloadHistory.length - 1) * stepX, h);
+  ctx.lineTo((hist.length - 1) * stepX, h);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(0,255,65,0.08)';
+  ctx.fillStyle = 'rgba(255,255,255,.06)';
   ctx.fill();
-  
-  // Line
+
   ctx.beginPath();
-  downloadHistory.forEach((val, i) => {
+  hist.forEach((v, i) => {
     const x = i * stepX;
-    const y = h - (val / maxVal) * h * 0.85 - h * 0.05;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+    const y = h - (v / maxVal) * h * 0.85 - h * 0.05;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
   });
-  ctx.strokeStyle = '#00ff41';
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--acc').trim();
   ctx.lineWidth = 2;
-  ctx.shadowColor = '#00ff41';
+  ctx.shadowColor = ctx.strokeStyle;
   ctx.shadowBlur = 8;
   ctx.stroke();
   ctx.shadowBlur = 0;
-  
-  // Peak label
-  ctx.fillStyle = '#ffaa00';
+
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--warn').trim();
   ctx.font = '10px "Share Tech Mono", monospace';
-  ctx.fillText('PEAK: ' + maxVal.toFixed(1) + ' Mbps', 5, 12);
+  ctx.fillText('PEAK ' + maxVal.toFixed(1) + ' Mbps', 5, 12);
 }
 
-// ============ MEASUREMENT LOOP ============
-async function runMeasurement() {
-  if (!measuring) return;
-  
-  els.status.textContent = 'MEASURING...';
-  els.speedLabel.textContent = 'CURRENT DOWNLINK';
-  
-  try {
-    const result = await measureDownloadSpeed();
-    const mbps = result.mbps;
-    
-    els.downloadSpeed.textContent = mbps.toFixed(2);
-    els.status.textContent = 
-      `TRANSFERRED: ${(result.bytes / 1_000_000).toFixed(1)} MB in ${result.duration.toFixed(2)}s`;
-    
-    // Update history
-    downloadHistory.push(mbps);
-    if (downloadHistory.length > MAX_HISTORY) downloadHistory.shift();
-    drawGraph();
-    
-  } catch (err) {
-    els.status.textContent = 'ERROR: ' + err.message;
-    els.downloadSpeed.textContent = 'ERR';
+/* ---- Connection info ---- */
+function updateConnection() {
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const el = id => $('#' + id);
+  if (c) {
+    if (el('connType')) el('connType').textContent = (c.effectiveType || 'unknown').toUpperCase();
+    if (el('connDownlink')) el('connDownlink').textContent = c.downlink ? c.downlink + ' Mbps' : '--';
+    if (el('connRtt')) el('connRtt').textContent = c.rtt ? c.rtt + ' ms' : '--';
+    if (el('connSave')) el('connSave').textContent = c.saveData ? 'ON' : 'OFF';
   }
-  
-  if (measuring) {
-    testInterval = setTimeout(runMeasurement, 3000);
+  const on = el('onlineVal');
+  if (on) {
+    on.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+    on.style.color = navigator.onLine ? 'var(--acc)' : 'var(--err)';
   }
+  const tb = el('tbOnline');
+  if (tb) tb.textContent = navigator.onLine ? 'YES' : 'NO';
 }
 
-// ============ NETWORK INFO (Native API) ============
-function updateNetworkInfo() {
-  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  
-  if (conn) {
-    els.connType.textContent = (conn.effectiveType || 'unknown').toUpperCase();
-    els.connDownlink.textContent = conn.downlink ? conn.downlink + ' Mbps' : '--';
-    els.connRtt.textContent = conn.rtt ? conn.rtt + ' ms' : '--';
-    els.connSave.textContent = conn.saveData ? 'ENABLED' : 'DISABLED';
-  } else {
-    els.connType.textContent = 'API_UNAVAILABLE';
-    els.connDownlink.textContent = '--';
-    els.connRtt.textContent = '--';
-    els.connSave.textContent = '--';
-  }
-  
-  els.onlineStatus.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
-  els.onlineStatus.style.color = navigator.onLine ? 'var(--acc)' : 'var(--err)';
-}
+/* ---- Device info ---- */
+function updateDevice() {
+  const el = id => $('#' + id);
+  if (el('cpuCores')) el('cpuCores').textContent = navigator.hardwareConcurrency || '--';
+  if (el('tbCores')) el('tbCores').textContent = navigator.hardwareConcurrency || '--';
+  if (el('deviceMem')) el('deviceMem').textContent =
+    navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '--';
 
-// ============ DEVICE INFO ============
-function updateDeviceInfo() {
-  els.cpuCores.textContent = navigator.hardwareConcurrency || '--';
-  els.deviceMemory.textContent = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '--';
-  
   if (performance.memory) {
     const used = performance.memory.usedJSHeapSize / 1048576;
     const limit = performance.memory.jsHeapSizeLimit / 1048576;
-    els.heapUsed.textContent = used.toFixed(1) + ' MB';
-    els.heapLimit.textContent = limit.toFixed(0) + ' MB';
-  } else {
-    els.heapUsed.textContent = 'CHROME_ONLY';
-    els.heapLimit.textContent = 'CHROME_ONLY';
+    const pct = Math.min(100, used / limit * 100);
+    if (el('jsHeap')) el('jsHeap').textContent = used.toFixed(1) + ' / ' + limit.toFixed(0) + ' MB';
+    if (el('jsHeapBar')) {
+      el('jsHeapBar').style.width = pct + '%';
+      el('jsHeapBar').style.background = pct > 80 ? 'var(--err)' : 'var(--acc)';
+    }
+  } else if (el('jsHeap')) {
+    el('jsHeap').textContent = 'CHROME_ONLY';
   }
 }
 
-// ============ BATTERY API ============
+/* ---- Battery ---- */
 async function initBattery() {
+  const lvl = $('#batteryLevel'), bar = $('#batteryBar'), chg = $('#batteryChg');
   if (!navigator.getBattery) {
-    els.batteryLevel.textContent = 'API_UNAVAILABLE';
+    if (lvl) lvl.textContent = 'API_UNAVAILABLE';
     return;
   }
-  
   try {
-    const battery = await navigator.getBattery();
-    
-    function update() {
-      const pct = Math.round(battery.level * 100);
-      els.batteryLevel.textContent = pct + '%';
-      els.batteryBar.style.width = pct + '%';
-      els.batteryBar.style.background = pct > 20 ? 'var(--acc)' : 'var(--err)';
-      els.batteryCharging.textContent = battery.charging ? 'YES' : 'NO';
-    }
-    
+    const b = await navigator.getBattery();
+    const update = () => {
+      const pct = Math.round(b.level * 100);
+      if (lvl) lvl.textContent = pct + '%';
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.style.background = pct > 20 ? 'var(--acc)' : 'var(--err)';
+      }
+      if (chg) chg.textContent = b.charging ? 'YES' : 'NO';
+    };
     update();
-    battery.addEventListener('levelchange', update);
-    battery.addEventListener('chargingchange', update);
-    
+    b.addEventListener('levelchange', update);
+    b.addEventListener('chargingchange', update);
   } catch (e) {
-    els.batteryLevel.textContent = 'DENIED';
+    if (lvl) lvl.textContent = 'DENIED';
   }
 }
 
-// ============ CRYPTO PRICES (Real, CoinGecko Keyless) ============
-async function fetchCryptoPrices() {
+/* ---- Crypto ---- */
+async function fetchCrypto() {
   try {
-    // Keyless endpoint — no API key required [citation:5][citation:9]
     const res = await fetch(
-      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd'
-    );
-    
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd');
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    
-    const data = await res.json();
-    
-    if (data.bitcoin) els.btcPrice.textContent = '$' + data.bitcoin.usd.toLocaleString();
-    if (data.ethereum) els.ethPrice.textContent = '$' + data.ethereum.usd.toLocaleString();
-    if (data.solana) els.solPrice.textContent = '$' + data.solana.usd.toLocaleString();
-    
+    const d = await res.json();
+    const set = (id, v) => { const e = $('#' + id); if (e && v) e.textContent = '$' + v.usd.toLocaleString(); };
+    set('btc', d.bitcoin);
+    set('eth', d.ethereum);
+    set('sol', d.solana);
   } catch (e) {
-    els.btcPrice.textContent = 'UNAVAILABLE';
-    els.ethPrice.textContent = 'UNAVAILABLE';
-    els.solPrice.textContent = 'UNAVAILABLE';
+    ['btc', 'eth', 'sol'].forEach(id => {
+      const el = $('#' + id);
+      if (el) el.textContent = 'UNAVAILABLE';
+    });
   }
 }
 
-// ============ CLOCK ============
-function updateClock() {
-  els.clock.textContent = new Date().toTimeString().split(' ')[0];
+/* ---- CPU Pressure ---- */
+let pressureObserver = null;
+async function initCpuPressure() {
+  const el = $('#cpuPressure'), bar = $('#cpuPressureBar');
+  if (!('PressureObserver' in window)) {
+    if (el) { el.textContent = 'API_UNAVAILABLE'; el.style.color = 'var(--dim)'; }
+    return;
+  }
+  try {
+    pressureObserver = new PressureObserver(records => {
+      const s = records[records.length - 1].state;
+      if (el) el.textContent = s.toUpperCase();
+      const map = {
+        nominal:  { pct: 20,  color: 'var(--acc)' },
+        fair:     { pct: 50,  color: 'var(--warn)' },
+        serious:  { pct: 80,  color: 'var(--err)' },
+        critical: { pct: 100, color: 'var(--err)' }
+      };
+      const m = map[s] || map.nominal;
+      if (bar) { bar.style.width = m.pct + '%'; bar.style.background = m.color; }
+      if (el) el.style.color = m.color;
+    });
+    await pressureObserver.observe('cpu', { sampleInterval: 1000 });
+    if (el) el.textContent = 'OBSERVING...';
+  } catch (e) {
+    if (el) { el.textContent = 'NOT_SUPPORTED'; el.style.color = 'var(--dim)'; }
+  }
 }
 
-// ============ CONTROLS ============
-els.startBtn.onclick = () => {
-  if (measuring) return;
-  measuring = true;
-  downloadHistory = [];
-  els.startBtn.disabled = true;
-  els.stopBtn.disabled = false;
-  els.status.textContent = 'STARTING...';
-  runMeasurement();
+/* ============================================================
+   4. APPS (each opens as a window)
+   ============================================================ */
+const APPS = {};
+
+/* --- 4.1 SPEED TEST --- */
+APPS.speed = function () {
+  WM.create({
+    id: 'win-speed', title: 'NET_SPEED // LIVE', icon: '📡', w: 520, h: 460,
+    build: w => {
+      w.body.innerHTML = `
+        <div class="big-speed" id="speedBig">--</div>
+        <div class="unit">Mbps DOWNLOAD</div>
+        <div class="win-pre c-dim" id="speedSub" style="text-align:center;margin:6px 0"></div>
+        <canvas id="speedCanvas" class="win-canvas" style="height:120px"></canvas>
+        <div class="win-row" style="margin-top:8px">
+          <button class="win-btn-lg" id="btnStart">START</button>
+          <button class="win-btn-lg" id="btnStop" disabled>STOP</button>
+          <span class="win-label" id="speedStatus">IDLE</span>
+        </div>
+        <div class="win-pre c-dim" style="margin-top:8px;font-size:.62rem">
+          Live download test · speed.cloudflare.com · 10 MB · every 3 s
+        </div>`;
+      const startBtn = $('#btnStart', w.body), stopBtn = $('#btnStop', w.body);
+      startBtn.onclick = () => {
+        LiveData.start();
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      };
+      stopBtn.onclick = () => {
+        LiveData.stop();
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        const s = $('#speedStatus');
+        if (s) s.textContent = 'STOPPED';
+      };
+      setTimeout(drawSpeedGraph, 60);
+    }
+  });
 };
 
-els.stopBtn.onclick = () => {
-  measuring = false;
-  els.startBtn.disabled = false;
-  els.stopBtn.disabled = true;
-  els.status.textContent = 'STOPPED';
-  els.speedLabel.textContent = 'LAST READING';
-  if (testInterval) clearTimeout(testInterval);
+/* --- 4.2 CONNECTION INFO --- */
+APPS.connection = function () {
+  WM.create({
+    id: 'win-conn', title: 'CONNECTION_INFO', icon: '🌐', w: 380, h: 320,
+    build: w => {
+      w.body.innerHTML = `
+        <div class="metric"><span class="label">EFFECTIVE_TYPE</span><span class="value" id="connType">--</span></div>
+        <div class="metric"><span class="label">DOWNLINK</span><span class="value" id="connDownlink">--</span></div>
+        <div class="metric"><span class="label">RTT</span><span class="value" id="connRtt">--</span></div>
+        <div class="metric"><span class="label">SAVE_DATA</span><span class="value" id="connSave">--</span></div>
+        <div class="metric"><span class="label">ONLINE</span><span class="value" id="onlineVal">--</span></div>`;
+      updateConnection();
+    }
+  });
 };
 
-// ============ INIT ============
-updateNetworkInfo();
-updateDeviceInfo();
-initBattery();
-fetchCryptoPrices();
-updateClock();
+/* --- 4.3 SYSTEM LOAD --- */
+APPS.system = function () {
+  WM.create({
+    id: 'win-sys', title: 'SYSTEM_LOAD', icon: '📊', w: 400, h: 420,
+    build: w => {
+      w.body.innerHTML = `
+        <div class="metric"><span class="label">CPU PRESSURE</span><span class="value" id="cpuPressure">CHECKING...</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="cpuPressureBar" style="width:0%"></div></div>
+        <div class="metric"><span class="label">JS HEAP USED</span><span class="value" id="jsHeap">--</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="jsHeapBar" style="width:0%"></div></div>
+        <div class="metric"><span class="label">CPU CORES</span><span class="value" id="cpuCores">--</span></div>
+        <div class="metric"><span class="label">DEVICE RAM (tier)</span><span class="value" id="deviceMem">--</span></div>
+        <div class="metric"><span class="label">GPU USAGE</span><span class="value" style="color:var(--warn)">UNAVAILABLE</span></div>
+        <div class="metric"><span class="label">BATTERY</span><span class="value" id="batteryLevel">--</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="batteryBar" style="width:0%"></div></div>
+        <div class="metric"><span class="label">CHARGING</span><span class="value" id="batteryChg">--</span></div>
+        <div class="win-pre c-dim" style="margin-top:8px;font-size:.62rem;line-height:1.5">
+          CPU Pressure: real (Compute Pressure API).<br>
+          JS Heap: real (Chrome only).<br>
+          GPU: no web API — cannot be measured.
+        </div>`;
+      updateDevice();
+      initCpuPressure();
+      initBattery();
+    }
+  });
+};
 
-setInterval(updateClock, 1000);
-setInterval(updateNetworkInfo, 5000);
-setInterval(updateDeviceInfo, 2000);
-setInterval(fetchCryptoPrices, 60000); // 1 min (respects ~5/min limit) [citation:5]
+/* --- 4.4 CRYPTO --- */
+APPS.crypto = function () {
+  WM.create({
+    id: 'win-crypto', title: 'CRYPTO_LIVE', icon: '💰', w: 360, h: 260,
+    build: w => {
+      w.body.innerHTML = `
+        <div class="metric"><span class="label">BTC / USD</span><span class="value" id="btc">loading...</span></div>
+        <div class="metric"><span class="label">ETH / USD</span><span class="value" id="eth">loading...</span></div>
+        <div class="metric"><span class="label">SOL / USD</span><span class="value" id="sol">loading...</span></div>
+        <div class="win-pre c-dim" style="margin-top:8px;font-size:.6rem">
+          CoinGecko keyless API · refresh 60 s
+        </div>`;
+      fetchCrypto();
+    }
+  });
+};
 
-// Redraw graph on resize
-window.addEventListener('resize', () => {
-  els.canvas.width = els.canvas.clientWidth;
-  drawGraph();
+/* --- 4.5 HEX DUMP (decorative, uses crypto.getRandomValues) --- */
+APPS.hexdump = function () {
+  WM.create({
+    id: 'win-hex', title: 'HEX_DUMP', icon: '🧬', w: 460, h: 320,
+    build: w => {
+      const out = document.createElement('div');
+      out.className = 'hex-dump';
+      w.body.appendChild(out);
+      const render = () => {
+        const buf = new Uint8Array(160);
+        crypto.getRandomValues(buf);
+        let s = '';
+        for (let i = 0; i < buf.length; i += 16) {
+          const row = [...buf.slice(i, i + 16)]
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join(' ');
+          const ascii = [...buf.slice(i, i + 16)]
+            .map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : '.')
+            .join('');
+          s += i.toString(16).padStart(8, '0') + '  ' + row.padEnd(47) + '  ' + ascii + '\n';
+        }
+        out.textContent = s;
+      };
+      render();
+      const t = setInterval(render, 1500);
+      w.onClose = () => clearInterval(t);
+    }
+  });
+};
+
+/* --- 4.6 NOTES (localStorage) --- */
+APPS.notes = function () {
+  WM.create({
+    id: 'win-notes', title: 'NOTES', icon: '📝', w: 480, h: 400,
+    build: w => {
+      let saved = '';
+      try { saved = localStorage.getItem('h4ck3r_notes') || ''; } catch (e) {}
+      w.body.innerHTML = `
+        <div class="win-form">
+          <textarea class="win-input" id="ntArea"
+            style="height:240px;resize:vertical;font-family:inherit">${esc(saved)}</textarea>
+          <div class="win-row">
+            <button class="win-btn-lg" id="ntSave">SAVE</button>
+            <button class="win-btn-lg" id="ntDl">DOWNLOAD</button>
+            <button class="win-btn-lg" id="ntClr">CLEAR</button>
+            <span class="win-label" id="ntStat"></span>
+          </div>
+        </div>`;
+      const area = $('#ntArea', w.body), stat = $('#ntStat', w.body);
+      const save = () => {
+        try { localStorage.setItem('h4ck3r_notes', area.value); } catch (e) {}
+        stat.textContent = 'saved ' + ts();
+      };
+      let t = null;
+      area.addEventListener('input', () => {
+        clearTimeout(t);
+        stat.textContent = 'unsaved';
+        t = setTimeout(save, 900);
+      });
+      $('#ntSave', w.body).onclick = save;
+      $('#ntDl', w.body).onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([area.value], { type: 'text/plain' }));
+        a.download = 'notes.txt';
+        a.click();
+      };
+      $('#ntClr', w.body).onclick = () => { area.value = ''; save(); };
+    }
+  });
+};
+
+/* --- 4.7 SETTINGS --- */
+APPS.settings = function () {
+  WM.create({
+    id: 'win-settings', title: 'SETTINGS', icon: '⚙', w: 380, h: 300,
+    build: w => {
+      w.body.innerHTML = `
+        <div class="win-form">
+          <div class="win-row"><span class="win-label" style="flex:1">THEME</span>
+            <select class="win-select" id="setThemeSel" style="flex:1">
+              <option value="green">GREEN</option>
+              <option value="purple">PURPLE</option>
+              <option value="orange">ORANGE</option>
+            </select></div>
+          <div class="win-row">
+            <button class="win-btn-lg" id="setBeep">TEST BEEP</button>
+            <button class="win-btn-lg" id="setNotif">TEST NOTIF</button>
+          </div>
+          <div class="win-row">
+            <button class="win-btn-lg" id="setFull">FULLSCREEN</button>
+            <button class="win-btn-lg" id="setWipe">WIPE LOCAL DATA</button>
+          </div>
+          <div class="win-pre c-dim" id="setInfo" style="margin-top:8px"></div>
+        </div>`;
+      const sel = $('#setThemeSel', w.body);
+      sel.value = document.body.dataset.theme || 'green';
+      sel.onchange = () => setTheme(sel.value);
+
+      $('#setBeep', w.body).onclick = () => beep(880, 0.1);
+      $('#setNotif', w.body).onclick = () => notify('TEST', 'Notification system online', '');
+
+      $('#setFull', w.body).onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => toast('fullscreen denied'));
+        } else {
+          document.exitFullscreen();
+        }
+      };
+
+      $('#setWipe', w.body).onclick = () => {
+        try {
+          localStorage.removeItem('h4ck3r_notes');
+          localStorage.removeItem('h4ck3r_theme');
+        } catch (e) {}
+        toast('Local data wiped');
+      };
+
+      $('#setInfo', w.body).textContent =
+        'ua: ' + navigator.userAgent.slice(0, 80) + '\n' +
+        'lang: ' + navigator.language + '\n' +
+        'platform: ' + (navigator.platform || 'n/a') + '\n' +
+        'online: ' + navigator.onLine;
+    }
+  });
+};
+
+/* ============================================================
+   5. CONSOLE
+   ============================================================ */
+
+const consoleOut = $('#consoleOut');
+const consoleIn = $('#consoleIn');
+const history = [];
+let histIdx = -1;
+
+function cLine(html, cls = '') {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.innerHTML = html;
+  consoleOut.appendChild(d);
+  consoleOut.scrollTop = consoleOut.scrollHeight;
+  while (consoleOut.children.length > 400) consoleOut.removeChild(consoleOut.firstChild);
+}
+
+function cCmd(text) {
+  const d = document.createElement('div');
+  d.innerHTML = `<span class="c-prompt">root@os:~#</span> <span class="c-cmd">${esc(text)}</span>`;
+  consoleOut.appendChild(d);
+  consoleOut.scrollTop = consoleOut.scrollHeight;
+}
+
+const COMMANDS = {
+  help() {
+    cLine('Available commands:', 'c-dim');
+    const rows = [
+      ['help', 'show this list'],
+      ['open <app>', 'open a window (speed, connection, system, crypto, hexdump, notes, settings)'],
+      ['theme <name>', 'switch theme: green | purple | orange'],
+      ['apps', 'list all apps'],
+      ['clear', 'clear console'],
+      ['beep', 'play a beep'],
+      ['say <text>', 'text-to-speech'],
+      ['echo <text>', 'echo text'],
+      ['date', 'show current time'],
+      ['whoami', 'show user'],
+      ['neofetch', 'system info banner'],
+      ['closeall', 'close every window'],
+      ['exit', 'close top window'],
+      ['matrix', 'launch matrix rain window'],
+      ['hash <text>', 'SHA-256 hash'],
+      ['rand [n]', 'random bytes (hex)'],
+      ['b64 <text>', 'base64 encode'],
+      ['url <text>', 'URL encode'],
+      ['ip', 'show local IP (best-effort)'],
+      ['history', 'command history']
+    ];
+    rows.forEach(([k, v]) =>
+      cLine(`  <span class="c-key">${esc(k).padEnd(14)}</span> <span class="c-dim">${esc(v)}</span>`));
+  },
+
+  apps() {
+    cLine('Installed apps:', 'c-dim');
+    Object.keys(APPS).forEach(k =>
+      cLine(`  <span class="c-key">${esc(k)}</span>`, 'c-ok'));
+  },
+
+  open(arg) {
+    if (!arg) { cLine('usage: open <app>', 'c-warn'); return; }
+    const name = arg.trim().toLowerCase();
+    if (APPS[name]) {
+      APPS[name]();
+      cLine(`Opening ${name}...`, 'c-ok');
+      beep(880, 0.08);
+    } else {
+      cLine(`Unknown app: ${esc(name)} (try 'apps')`, 'c-err');
+    }
+  },
+
+  theme(arg) {
+    const t = (arg || '').trim().toLowerCase();
+    if (!['green', 'purple', 'orange'].includes(t)) {
+      cLine('usage: theme green|purple|orange', 'c-warn');
+      return;
+    }
+    setTheme(t);
+    cLine(`Theme set to ${t.toUpperCase()}`, 'c-ok');
+    beep(660, 0.08);
+  },
+
+  clear() { consoleOut.innerHTML = ''; },
+
+  beep() { beep(1000, 0.1); cLine('beep', 'c-ok'); },
+
+  say(arg) {
+    if (!arg) { cLine('usage: say <text>', 'c-warn'); return; }
+    if (!('speechSynthesis' in window)) { cLine('TTS not supported', 'c-err'); return; }
+    const u = new SpeechSynthesisUtterance(arg);
+    u.rate = 0.95; u.pitch = 0.6;
+    speechSynthesis.speak(u);
+    cLine('speaking...', 'c-ok');
+  },
+
+  echo(arg) { cLine(esc(arg || ''), 'c-dim'); },
+
+  date() { cLine(new Date().toString(), 'c-ok'); },
+
+  whoami() { cLine('root', 'c-ok'); },
+
+  neofetch() {
+    const lines = [
+      '<span class="c-key">        ▄▄▄       </span>  <span class="c-ok">root@h4ck3r_os</span>',
+      '<span class="c-key">       ███████    </span>  <span class="c-dim">--------------</span>',
+      '<span class="c-key">      █████████   </span>  <span class="c-cmd">OS</span>: H4CK3R_OS 1.0',
+      '<span class="c-key">     ███     ███  </span>  <span class="c-cmd">Kernel</span>: web-kernel',
+      '<span class="c-key">    ███       ███ </span>  <span class="c-cmd">Shell</span>: custom-console',
+      '<span class="c-key">   ███         ███</span>  <span class="c-cmd">Cores</span>: ' + (navigator.hardwareConcurrency || '?'),
+      '<span class="c-key">  ███           ███</span> <span class="c-cmd">RAM</span>: ' + (navigator.deviceMemory || '?') + ' GB',
+      '<span class="c-key"> ███             ███</span> <span class="c-cmd">Online</span>: ' + navigator.onLine
+    ];
+    lines.forEach(l => cLine(l));
+  },
+
+  closeall() {
+    WM.closeAll();
+    cLine('All windows closed', 'c-ok');
+  },
+
+  exit() {
+    const list = WM.list();
+    if (!list.length) { cLine('no windows open', 'c-dim'); return; }
+    WM.close(list[list.length - 1]);
+    cLine('window closed', 'c-ok');
+  },
+
+  matrix() {
+    APPS.matrix = APPS.matrix || function () {
+      WM.create({
+        id: 'win-matrix', title: 'MATRIX_RAIN', icon: '🟩', w: 560, h: 400,
+        build: w => {
+          const cv = document.createElement('canvas');
+          cv.className = 'win-canvas';
+          cv.style.height = '100%';
+          w.body.innerHTML = '';
+          w.body.appendChild(cv);
+          const ctx = cv.getContext('2d');
+          let W, H, cols, drops = [];
+          const font = 14;
+          const chars = 'アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF';
+          function resize() {
+            const r = cv.getBoundingClientRect();
+            W = cv.width = r.width;
+            H = cv.height = r.height;
+            cols = Math.floor(W / font);
+            drops = new Array(cols).fill(1);
+          }
+          resize();
+          let run = true;
+          function draw() {
+            if (!run) return;
+            ctx.fillStyle = 'rgba(0,0,0,.08)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--acc').trim();
+            ctx.font = font + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+              const ch = chars[Math.floor(Math.random() * chars.length)];
+              ctx.fillText(ch, i * font, drops[i] * font);
+              if (drops[i] * font > H && Math.random() > 0.975) drops[i] = 0;
+              drops[i]++;
+            }
+            requestAnimationFrame(draw);
+          }
+          draw();
+          window.addEventListener('resize', resize);
+          w.onClose = () => { run = false; };
+        }
+      });
+    };
+    APPS.matrix();
+    cLine('Matrix rain launched', 'c-ok');
+  },
+
+  async hash(arg) {
+    if (!arg) { cLine('usage: hash <text>', 'c-warn'); return; }
+    try {
+      const buf = new TextEncoder().encode(arg);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      const hex = [...new Uint8Array(digest)]
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+      cLine('<span class="c-key">SHA-256:</span> <span class="c-str">' + hex + '</span>');
+    } catch (e) {
+      cLine('hash failed: ' + e.message, 'c-err');
+    }
+  },
+
+  rand(arg) {
+    const n = Math.min(256, Math.max(1, parseInt(arg) || 16));
+    const buf = new Uint8Array(n);
+    crypto.getRandomValues(buf);
+    const hex = [...buf].map(b => b.toString(16).padStart(2, '0')).join(' ');
+    cLine('<span class="c-key">' + n + ' random bytes:</span>');
+    cLine('<span class="c-str">' + hex + '</span>');
+  },
+
+  b64(arg) {
+    if (!arg) { cLine('usage: b64 <text>', 'c-warn'); return; }
+    try {
+      const out = btoa(unescape(encodeURIComponent(arg)));
+      cLine('<span class="c-key">base64:</span> <span class="c-str">' + out + '</span>');
+    } catch (e) { cLine('error: ' + e.message, 'c-err'); }
+  },
+
+  url(arg) {
+    if (!arg) { cLine('usage: url <text>', 'c-warn'); return; }
+    cLine('<span class="c-key">url:</span> <span class="c-str">' + encodeURIComponent(arg) + '</span>');
+  },
+
+  async ip() {
+    cLine('querying public IP...', 'c-dim');
+    try {
+      const r = await fetch('https://api.ipify.org?format=json');
+      const d = await r.json();
+      cLine('<span class="c-key">public IP:</span> <span class="c-str">' + esc(d.ip) + '</span>');
+    } catch (e) {
+      cLine('ip lookup failed: ' + e.message, 'c-err');
+    }
+  },
+
+  history() {
+    if (!history.length) { cLine('(empty)', 'c-dim'); return; }
+    history.forEach((h, i) =>
+      cLine(`  <span class="c-num">${String(i + 1).padStart(3)}</span>  <span class="c-cmd">${esc(h)}</span>`));
+  }
+};
+
+function runCommand(raw) {
+  const line = raw.trim();
+  if (!line) return;
+  cCmd(line);
+  history.push(line);
+  histIdx = history.length;
+
+  const parts = line.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const args = parts.slice(1).join(' ');
+
+  if (COMMANDS[cmd]) {
+    try { COMMANDS[cmd](args); }
+    catch (e) { cLine('error: ' + esc(e.message), 'c-err'); }
+  } else {
+    cLine(`command not found: <span class="c-err">${esc(cmd)}</span> (try 'help')`, 'c-warn');
+  }
+}
+
+consoleIn.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    runCommand(consoleIn.value);
+    consoleIn.value = '';
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (histIdx > 0) {
+      histIdx--;
+      consoleIn.value = history[histIdx] || '';
+    }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (histIdx < history.length - 1) {
+      histIdx++;
+      consoleIn.value = history[histIdx] || '';
+    } else {
+      histIdx = history.length;
+      consoleIn.value = '';
+    }
+  } else if (e.key === 'Tab') {
+    e.preventDefault();
+    const v = consoleIn.value.toLowerCase();
+    if (!v) return;
+    const matches = Object.keys(COMMANDS).filter(c => c.startsWith(v));
+    if (matches.length === 1) {
+      consoleIn.value = matches[0] + ' ';
+    } else if (matches.length > 1) {
+      cLine('<span class="c-dim">' + matches.map(m =>
+        '<span class="c-key">' + m + '</span>').join('  ') + '</span>');
+    }
+  }
 });
 
-// Initial graph draw
-setTimeout(drawGraph, 100);
+/* ============================================================
+   6. TOP BAR + CLOCK + INIT
+   ============================================================ */
 
-// Auto-start measurement after a brief delay
+function updateClock() {
+  const el = $('#tbClock');
+  if (el) el.textContent = new Date().toTimeString().split(' ')[0];
+}
+
+// Boot banner
+cLine('<span class="c-key">╔══════════════════════════════════════╗</span>');
+cLine('<span class="c-key">║</span>  <span class="c-ok">H4CK3R_OS 1.0</span>  <span class="c-dim">//  live data shell</span>   <span class="c-key">║</span>');
+cLine('<span class="c-key">╚══════════════════════════════════════╝</span>');
+cLine('<span class="c-dim">type</span> <span class="c-key">help</span> <span class="c-dim">to list commands ·</span> <span class="c-key">apps</span> <span class="c-dim">to list windows ·</span> <span class="c-key">open speed</span> <span class="c-dim">to start</span>');
+cLine('');
+
+// Boot sequence
+updateConnection();
+updateDevice();
+updateClock();
+initBattery();
+initCpuPressure();
+fetchCrypto();
+
+setInterval(updateClock, 1000);
+setInterval(updateConnection, 5000);
+setInterval(updateDevice, 2000);
+setInterval(fetchCrypto, 60000);
+
+window.addEventListener('resize', drawSpeedGraph);
+
+// Auto-open speed window after a moment
 setTimeout(() => {
-  if (!measuring) els.startBtn.click();
-}, 1500);
+  APPS.speed();
+  LiveData.start();
+}, 700);
+
+// Auto-open system window too
+setTimeout(() => APPS.system(), 1100);
 </script>
 </body>
 </html>
