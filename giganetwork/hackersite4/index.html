@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NET_MON // LIVE</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#00ff41;--dim:#008800;--dark:#001100;--bg:#0a0e0a;--warn:#ffaa00;--err:#ff3333;--glow:rgba(0,255,65,.5);--cyan:#00e5ff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--acc);font-family:'Share Tech Mono',monospace;overflow-x:hidden;min-height:100vh;text-shadow:0 0 5px var(--glow);background-image:linear-gradient(rgba(0,255,65,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.03) 1px,transparent 1px);background-size:30px 30px}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0px,rgba(0,255,65,.03) 2px,transparent 3px,transparent 5px);pointer-events:none;z-index:1000;animation:scan 10s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(10px)}}
+.container{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;gap:2px;padding:2px;max-width:1400px;margin:0 auto;position:relative;z-index:10}
+.header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:15px 25px;border-bottom:1px solid var(--acc);background:rgba(0,20,0,.9);flex-wrap:wrap;gap:10px}
+.header h1{font-size:1.4rem;letter-spacing:4px;animation:glitch 3s infinite}
+@keyframes glitch{0%,100%{text-shadow:2px 0 var(--cyan),-2px 0 #ff00ff}50%{text-shadow:-2px 0 var(--cyan),2px 0 #ff00ff}}
+.panel{background:rgba(10,20,10,.85);border:1px solid var(--acc);box-shadow:0 0 15px var(--glow),inset 0 0 15px rgba(0,255,65,.1);padding:15px;position:relative;overflow:hidden}
+.panel::after{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.panel-title{font-size:.85rem;border-bottom:1px dashed var(--acc);padding-bottom:6px;margin-bottom:12px;text-transform:uppercase;letter-spacing:2px}
+.panel-title::before{content:"▣ "}
+.speed-hero{grid-column:1/-1;text-align:center;padding:30px 15px}
+.speed-value{font-size:4rem;line-height:1;color:var(--acc);text-shadow:0 0 20px var(--glow)}
+.speed-unit{font-size:1rem;color:var(--dim);letter-spacing:3px}
+.speed-label{font-size:.8rem;color:var(--warn);letter-spacing:4px;margin-bottom:8px}
+.graph-panel{grid-column:1/-1}
+canvas{display:block;width:100%;height:120px;background:var(--dark);border:1px solid rgba(0,255,65,.3)}
+.metric{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted rgba(0,255,65,.2);font-size:.8rem}
+.metric:last-child{border-bottom:none}
+.metric .label{color:var(--dim)}
+.metric .value{color:var(--acc)}
+.progress-bar{width:100%;height:6px;background:var(--dark);border:1px solid var(--acc);margin:4px 0 10px;overflow:hidden}
+.progress-fill{height:100%;background:var(--acc);box-shadow:0 0 8px var(--acc);transition:width .3s}
+button{background:transparent;border:1px solid var(--acc);color:var(--acc);font-family:inherit;font-size:.75rem;padding:8px 16px;cursor:pointer;letter-spacing:2px;margin:4px}
+button:hover{background:var(--acc);color:#000;box-shadow:0 0 15px var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--dim);box-shadow:none}
+.footer{grid-column:1/-1;text-align:center;padding:12px;font-size:.65rem;color:var(--dim);border-top:1px solid var(--acc)}
+.blink{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.status{font-size:.7rem;color:var(--warn);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<header class="header">
+<h1>NET_MON // LIVE_FEED</h1>
+<div style="font-size:.7rem;color:var(--dim)">REAL_DATA // NO_SIMULATION</div>
+</header>
+
+<!-- Live Download Speed -->
+<div class="panel speed-hero">
+<div class="speed-label" id="speedLabel">CURRENT DOWNLINK</div>
+<div class="speed-value" id="downloadSpeed">--</div>
+<div class="speed-unit">Mbps</div>
+<div class="status" id="status">INITIALIZING...</div>
+</div>
+
+<!-- Speed Graph -->
+<div class="panel graph-panel">
+<div class="panel-title">THROUGHPUT_HISTORY</div>
+<canvas id="speedCanvas"></canvas>
+</div>
+
+<!-- Network Info -->
+<div class="panel">
+<div class="panel-title">CONNECTION_INFO</div>
+<div class="metric"><span class="label">EFFECTIVE_TYPE</span><span class="value" id="connType">--</span></div>
+<div class="metric"><span class="label">DOWNLINK (reported)</span><span class="value" id="connDownlink">--</span></div>
+<div class="metric"><span class="label">RTT</span><span class="value" id="connRtt">--</span></div>
+<div class="metric"><span class="label">SAVE_DATA</span><span class="value" id="connSave">--</span></div>
+<div class="metric"><span class="label">ONLINE</span><span class="value" id="onlineStatus">--</span></div>
+</div>
+
+<!-- Device Info -->
+<div class="panel">
+<div class="panel-title">DEVICE_METRICS</div>
+<div class="metric"><span class="label">CPU CORES</span><span class="value" id="cpuCores">--</span></div>
+<div class="metric"><span class="label">DEVICE MEMORY</span><span class="value" id="deviceMemory">--</span></div>
+<div class="metric"><span class="label">JS HEAP USED</span><span class="value" id="heapUsed">--</span></div>
+<div class="metric"><span class="label">JS HEAP LIMIT</span><span class="value" id="heapLimit">--</span></div>
+<div class="metric"><span class="label">BATTERY</span><span class="value" id="batteryLevel">--</span></div>
+<div class="progress-bar"><div class="progress-fill" id="batteryBar" style="width:0%"></div></div>
+<div class="metric"><span class="label">CHARGING</span><span class="value" id="batteryCharging">--</span></div>
+</div>
+
+<!-- Crypto Prices -->
+<div class="panel">
+<div class="panel-title">CRYPTO_LIVE</div>
+<div class="metric"><span class="label">BTC / USD</span><span class="value" id="btcPrice">loading...</span></div>
+<div class="metric"><span class="label">ETH / USD</span><span class="value" id="ethPrice">loading...</span></div>
+<div class="metric"><span class="label">SOL / USD</span><span class="value" id="solPrice">loading...</span></div>
+<div style="font-size:.55rem;color:var(--dim);margin-top:8px">Powered by CoinGecko keyless API [citation:5]</div>
+</div>
+
+<!-- Controls -->
+<div class="panel">
+<div class="panel-title">CONTROLS</div>
+<button id="startBtn">START_MEASUREMENT</button>
+<button id="stopBtn" disabled>STOP</button>
+<div style="font-size:.65rem;color:var(--dim);margin-top:8px;line-height:1.6">
+Download test fetches real data from Cloudflare speed endpoint.<br>
+Measurements run every 3 seconds while active.
+</div>
+</div>
+
+<footer class="footer">
+<span class="blink">█</span> NET_MON v1.0 // ALL_DATA_IS_REAL // <span id="clock">--:--:--</span>
+</footer>
+</div>
+
+<script>
+// ============ STATE ============
+let measuring = false;
+let downloadHistory = [];
+const MAX_HISTORY = 30;
+let testInterval = null;
+
+// ============ DOM ============
+const els = {
+  downloadSpeed: document.getElementById('downloadSpeed'),
+  speedLabel: document.getElementById('speedLabel'),
+  status: document.getElementById('status'),
+  connType: document.getElementById('connType'),
+  connDownlink: document.getElementById('connDownlink'),
+  connRtt: document.getElementById('connRtt'),
+  connSave: document.getElementById('connSave'),
+  onlineStatus: document.getElementById('onlineStatus'),
+  cpuCores: document.getElementById('cpuCores'),
+  deviceMemory: document.getElementById('deviceMemory'),
+  heapUsed: document.getElementById('heapUsed'),
+  heapLimit: document.getElementById('heapLimit'),
+  batteryLevel: document.getElementById('batteryLevel'),
+  batteryBar: document.getElementById('batteryBar'),
+  batteryCharging: document.getElementById('batteryCharging'),
+  btcPrice: document.getElementById('btcPrice'),
+  ethPrice: document.getElementById('ethPrice'),
+  solPrice: document.getElementById('solPrice'),
+  canvas: document.getElementById('speedCanvas'),
+  clock: document.getElementById('clock'),
+  startBtn: document.getElementById('startBtn'),
+  stopBtn: document.getElementById('stopBtn'),
+};
+
+// ============ REAL SPEED TEST ============
+// Downloads a real file from Cloudflare's speed test endpoint and measures throughput.
+// Based on the approach used by production speed test tools [citation:1][citation:13].
+async function measureDownloadSpeed() {
+  const url = 'https://speed.cloudflare.com/__down?bytes=10000000'; // 10MB test file
+  const startTime = performance.now();
+  const response = await fetch(url, { cache: 'no-store' });
+  
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  
+  const reader = response.body.getReader();
+  let receivedBytes = 0;
+  
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    receivedBytes += value.byteLength;
+  }
+  
+  const durationSec = (performance.now() - startTime) / 1000;
+  const bits = receivedBytes * 8;
+  const mbps = (bits / durationSec) / 1_000_000;
+  
+  return { mbps, bytes: receivedBytes, duration: durationSec };
+}
+
+// ============ GRAPH ============
+function drawGraph() {
+  const canvas = els.canvas;
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * (window.devicePixelRatio || 1);
+  canvas.height = rect.height * (window.devicePixelRatio || 1);
+  ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+  
+  const w = rect.width;
+  const h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+  
+  // Grid
+  ctx.strokeStyle = 'rgba(0,255,65,0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = (h / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  
+  if (downloadHistory.length < 2) return;
+  
+  const maxVal = Math.max(...downloadHistory, 1);
+  const stepX = w / (MAX_HISTORY - 1);
+  
+  // Fill area
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  downloadHistory.forEach((val, i) => {
+    const x = i * stepX;
+    const y = h - (val / maxVal) * h * 0.85 - h * 0.05;
+    ctx.lineTo(x, y);
+  });
+  ctx.lineTo((downloadHistory.length - 1) * stepX, h);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0,255,65,0.08)';
+  ctx.fill();
+  
+  // Line
+  ctx.beginPath();
+  downloadHistory.forEach((val, i) => {
+    const x = i * stepX;
+    const y = h - (val / maxVal) * h * 0.85 - h * 0.05;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#00ff41';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#00ff41';
+  ctx.shadowBlur = 8;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  // Peak label
+  ctx.fillStyle = '#ffaa00';
+  ctx.font = '10px "Share Tech Mono", monospace';
+  ctx.fillText('PEAK: ' + maxVal.toFixed(1) + ' Mbps', 5, 12);
+}
+
+// ============ MEASUREMENT LOOP ============
+async function runMeasurement() {
+  if (!measuring) return;
+  
+  els.status.textContent = 'MEASURING...';
+  els.speedLabel.textContent = 'CURRENT DOWNLINK';
+  
+  try {
+    const result = await measureDownloadSpeed();
+    const mbps = result.mbps;
+    
+    els.downloadSpeed.textContent = mbps.toFixed(2);
+    els.status.textContent = 
+      `TRANSFERRED: ${(result.bytes / 1_000_000).toFixed(1)} MB in ${result.duration.toFixed(2)}s`;
+    
+    // Update history
+    downloadHistory.push(mbps);
+    if (downloadHistory.length > MAX_HISTORY) downloadHistory.shift();
+    drawGraph();
+    
+  } catch (err) {
+    els.status.textContent = 'ERROR: ' + err.message;
+    els.downloadSpeed.textContent = 'ERR';
+  }
+  
+  if (measuring) {
+    testInterval = setTimeout(runMeasurement, 3000);
+  }
+}
+
+// ============ NETWORK INFO (Native API) ============
+function updateNetworkInfo() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  
+  if (conn) {
+    els.connType.textContent = (conn.effectiveType || 'unknown').toUpperCase();
+    els.connDownlink.textContent = conn.downlink ? conn.downlink + ' Mbps' : '--';
+    els.connRtt.textContent = conn.rtt ? conn.rtt + ' ms' : '--';
+    els.connSave.textContent = conn.saveData ? 'ENABLED' : 'DISABLED';
+  } else {
+    els.connType.textContent = 'API_UNAVAILABLE';
+    els.connDownlink.textContent = '--';
+    els.connRtt.textContent = '--';
+    els.connSave.textContent = '--';
+  }
+  
+  els.onlineStatus.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+  els.onlineStatus.style.color = navigator.onLine ? 'var(--acc)' : 'var(--err)';
+}
+
+// ============ DEVICE INFO ============
+function updateDeviceInfo() {
+  els.cpuCores.textContent = navigator.hardwareConcurrency || '--';
+  els.deviceMemory.textContent = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '--';
+  
+  if (performance.memory) {
+    const used = performance.memory.usedJSHeapSize / 1048576;
+    const limit = performance.memory.jsHeapSizeLimit / 1048576;
+    els.heapUsed.textContent = used.toFixed(1) + ' MB';
+    els.heapLimit.textContent = limit.toFixed(0) + ' MB';
+  } else {
+    els.heapUsed.textContent = 'CHROME_ONLY';
+    els.heapLimit.textContent = 'CHROME_ONLY';
+  }
+}
+
+// ============ BATTERY API ============
+async function initBattery() {
+  if (!navigator.getBattery) {
+    els.batteryLevel.textContent = 'API_UNAVAILABLE';
+    return;
+  }
+  
+  try {
+    const battery = await navigator.getBattery();
+    
+    function update() {
+      const pct = Math.round(battery.level * 100);
+      els.batteryLevel.textContent = pct + '%';
+      els.batteryBar.style.width = pct + '%';
+      els.batteryBar.style.background = pct > 20 ? 'var(--acc)' : 'var(--err)';
+      els.batteryCharging.textContent = battery.charging ? 'YES' : 'NO';
+    }
+    
+    update();
+    battery.addEventListener('levelchange', update);
+    battery.addEventListener('chargingchange', update);
+    
+  } catch (e) {
+    els.batteryLevel.textContent = 'DENIED';
+  }
+}
+
+// ============ CRYPTO PRICES (Real, CoinGecko Keyless) ============
+async function fetchCryptoPrices() {
+  try {
+    // Keyless endpoint — no API key required [citation:5][citation:9]
+    const res = await fetch(
+      'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd'
+    );
+    
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    
+    const data = await res.json();
+    
+    if (data.bitcoin) els.btcPrice.textContent = '$' + data.bitcoin.usd.toLocaleString();
+    if (data.ethereum) els.ethPrice.textContent = '$' + data.ethereum.usd.toLocaleString();
+    if (data.solana) els.solPrice.textContent = '$' + data.solana.usd.toLocaleString();
+    
+  } catch (e) {
+    els.btcPrice.textContent = 'UNAVAILABLE';
+    els.ethPrice.textContent = 'UNAVAILABLE';
+    els.solPrice.textContent = 'UNAVAILABLE';
+  }
+}
+
+// ============ CLOCK ============
+function updateClock() {
+  els.clock.textContent = new Date().toTimeString().split(' ')[0];
+}
+
+// ============ CONTROLS ============
+els.startBtn.onclick = () => {
+  if (measuring) return;
+  measuring = true;
+  downloadHistory = [];
+  els.startBtn.disabled = true;
+  els.stopBtn.disabled = false;
+  els.status.textContent = 'STARTING...';
+  runMeasurement();
+};
+
+els.stopBtn.onclick = () => {
+  measuring = false;
+  els.startBtn.disabled = false;
+  els.stopBtn.disabled = true;
+  els.status.textContent = 'STOPPED';
+  els.speedLabel.textContent = 'LAST READING';
+  if (testInterval) clearTimeout(testInterval);
+};
+
+// ============ INIT ============
+updateNetworkInfo();
+updateDeviceInfo();
+initBattery();
+fetchCryptoPrices();
+updateClock();
+
+setInterval(updateClock, 1000);
+setInterval(updateNetworkInfo, 5000);
+setInterval(updateDeviceInfo, 2000);
+setInterval(fetchCryptoPrices, 60000); // 1 min (respects ~5/min limit) [citation:5]
+
+// Redraw graph on resize
+window.addEventListener('resize', () => {
+  els.canvas.width = els.canvas.clientWidth;
+  drawGraph();
+});
+
+// Initial graph draw
+setTimeout(drawGraph, 100);
+
+// Auto-start measurement after a brief delay
+setTimeout(() => {
+  if (!measuring) els.startBtn.click();
+}, 1500);
+</script>
+</body>
+</html>
